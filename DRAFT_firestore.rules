@@ -1,0 +1,277 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapSuperAdmin() {
+      return isVerified() && request.auth.token.email == 'akshatsharma8807@gmail.com';
+    }
+
+    function getUserRole() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : 'user';
+    }
+
+    function isSuperAdmin() {
+      return isBootstrapSuperAdmin() || (isVerified() && getUserRole() == 'super_admin');
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (isVerified() && getUserRole() == 'admin');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 20 && data.phone.matches('^(\\+91[0-9]{10})?$')))
+        && data.role in ['user', 'admin', 'super_admin']
+        && (!('state' in data) || (data.state is string && data.state.size() <= 64))
+        && data.preferredLang in ['en', 'hi']
+        && data.consentSharing is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDevice(data) {
+      return data.id is string && isValidId(data.id)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.category in ['vehicle', 'person', 'asset', 'agent']
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 20 && data.phone.matches('^(\\+91[0-9]{10})?$')))
+        && data.state is string && data.state.size() >= 1 && data.state.size() <= 64
+        && (!('district' in data) || (data.district is string && data.district.size() <= 64))
+        && (!('pinCode' in data) || (data.pinCode is string && data.pinCode.size() <= 6 && data.pinCode.matches('^([1-9][0-9]{5})?$')))
+        && data.speedLimitKmh is number && data.speedLimitKmh >= 10 && data.speedLimitKmh <= 250
+        && data.sharingEnabled is bool
+        && data.status in ['online', 'offline', 'sos']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGeofence(data) {
+      return data.id is string && isValidId(data.id)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.state is string && data.state.size() >= 1 && data.state.size() <= 64
+        && data.centerLat is number && data.centerLat >= 6 && data.centerLat <= 38
+        && data.centerLng is number && data.centerLng >= 67 && data.centerLng <= 98
+        && data.radiusKm is number && data.radiusKm >= 0.2 && data.radiusKm <= 500
+        && data.alertOnEntry is bool
+        && data.alertOnExit is bool
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAlert(data) {
+      return data.id is string && isValidId(data.id)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 128
+        && data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 80
+        && data.type in ['sos', 'geofence_entry', 'geofence_exit', 'overspeed', 'offline', 'consent']
+        && data.severity in ['critical', 'warning', 'info']
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 240
+        && (!('state' in data) || (data.state is string && data.state.size() <= 64))
+        && (!('lat' in data) || (data.lat is number && data.lat >= -90 && data.lat <= 90))
+        && (!('lng' in data) || (data.lng is number && data.lng >= -180 && data.lng <= 180))
+        && data.status in ['active', 'acknowledged', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.id is string && isValidId(data.id)
+        && data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 64
+        && data.targetType is string && data.targetType.size() >= 1 && data.targetType.size() <= 40
+        && (!('targetId' in data) || (data.targetId is string && data.targetId.size() <= 128))
+        && data.details is string && data.details.size() >= 1 && data.details.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    // --- Users Collection (PII isolated to owner or Admin/Super Admin) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isValidId(userId)
+        && isVerified()
+        && isValidUserProfile(incoming())
+        && incoming().keys().hasAll(['uid', 'email', 'displayName', 'role', 'preferredLang', 'consentSharing', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'email', 'displayName', 'phone', 'role', 'state', 'preferredLang', 'consentSharing', 'createdAt', 'updatedAt'])
+        && incoming().uid == request.auth.uid
+        && userId == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        // Prevent self-assigned admin/super_admin escalation except verified bootstrap owner
+        && (incoming().role == 'user' || (isBootstrapSuperAdmin() && incoming().role == 'super_admin'));
+
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Super Admin may manage user roles & details
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'phone', 'state', 'preferredLang', 'consentSharing', 'updatedAt']))
+          // Tier 2: Owner may update own non-RBAC preferences & consent
+          || (isOwner(userId)
+              && incoming().role == existing().role
+              && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'state', 'preferredLang', 'consentSharing', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(userId) && isSuperAdmin() && userId != request.auth.uid;
+    }
+
+    // --- Tracking Devices ---
+    match /devices/{deviceId} {
+      allow get: if isValidId(deviceId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(deviceId)
+        && isVerified()
+        && isValidDevice(incoming())
+        && incoming().keys().hasAll(['id', 'ownerId', 'name', 'code', 'category', 'state', 'speedLimitKmh', 'sharingEnabled', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'ownerId', 'name', 'code', 'category', 'phone', 'state', 'district', 'pinCode', 'speedLimitKmh', 'sharingEnabled', 'status', 'createdAt', 'updatedAt'])
+        && incoming().id == deviceId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(deviceId)
+        && isVerified()
+        && isValidDevice(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (existing().ownerId == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'state', 'district', 'pinCode', 'speedLimitKmh', 'sharingEnabled', 'status', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(deviceId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // --- Geofences ---
+    match /geofences/{geofenceId} {
+      allow get: if isValidId(geofenceId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(geofenceId)
+        && isVerified()
+        && isValidGeofence(incoming())
+        && incoming().keys().hasAll(['id', 'ownerId', 'name', 'state', 'centerLat', 'centerLng', 'radiusKm', 'alertOnEntry', 'alertOnExit', 'active', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'ownerId', 'name', 'state', 'centerLat', 'centerLng', 'radiusKm', 'alertOnEntry', 'alertOnExit', 'active', 'createdAt', 'updatedAt'])
+        && incoming().id == geofenceId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(geofenceId)
+        && isVerified()
+        && isValidGeofence(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (existing().ownerId == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'state', 'centerLat', 'centerLng', 'radiusKm', 'alertOnEntry', 'alertOnExit', 'active', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(geofenceId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // --- Tracking Alerts ---
+    match /alerts/{alertId} {
+      allow get: if isValidId(alertId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(alertId)
+        && isVerified()
+        && isValidAlert(incoming())
+        && incoming().keys().hasAll(['id', 'ownerId', 'deviceId', 'deviceName', 'type', 'severity', 'message', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'ownerId', 'deviceId', 'deviceName', 'type', 'severity', 'message', 'state', 'lat', 'lng', 'status', 'createdAt', 'updatedAt'])
+        && incoming().id == alertId
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(alertId)
+        && isVerified()
+        && isValidAlert(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        // Terminal state lock: resolved alerts can only be corrected by Admin
+        && (
+          isAdmin()
+          || (existing().status != 'resolved'
+              && existing().ownerId == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(alertId) && isSuperAdmin();
+    }
+
+    // --- Immutable Audit Logs ---
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || (isSignedIn() && existing().actorUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.actorUid == request.auth.uid);
+
+      allow create: if isValidId(logId)
+        && isVerified()
+        && isValidAuditLog(incoming())
+        && incoming().keys().hasAll(['id', 'actorUid', 'actorName', 'action', 'targetType', 'details', 'createdAt'])
+        && incoming().keys().hasOnly(['id', 'actorUid', 'actorName', 'action', 'targetType', 'targetId', 'details', 'createdAt'])
+        && incoming().id == logId
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(logId) && isSuperAdmin();
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "RailTrack India",
+  "description": "Indian Railways live train tracking, IST schedules, station boards, PNR lookup, and interactive route map. Made with ❤️ by Akshat.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

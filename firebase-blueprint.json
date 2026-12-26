@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user account, RBAC role, Indian locale preferences, and location sharing consent.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 20, "pattern": "^(\\+91[0-9]{10})?$" },
+        "role": { "type": "string", "enum": ["user", "admin", "super_admin"] },
+        "state": { "type": "string", "maxLength": 64 },
+        "preferredLang": { "type": "string", "enum": ["en", "hi"] },
+        "consentSharing": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "preferredLang", "consentSharing", "createdAt", "updatedAt"]
+    },
+    "TrackingDevice": {
+      "title": "Tracking Device",
+      "description": "Registered Indian vehicle, person, asset, or delivery agent GPS tracker.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "category": { "type": "string", "enum": ["vehicle", "person", "asset", "agent"] },
+        "phone": { "type": "string", "maxLength": 20, "pattern": "^(\\+91[0-9]{10})?$" },
+        "state": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "district": { "type": "string", "maxLength": 64 },
+        "pinCode": { "type": "string", "maxLength": 6, "pattern": "^([1-9][0-9]{5})?$" },
+        "speedLimitKmh": { "type": "number" },
+        "sharingEnabled": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["online", "offline", "sos"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "code", "category", "state", "speedLimitKmh", "sharingEnabled", "status", "createdAt", "updatedAt"]
+    },
+    "Geofence": {
+      "title": "Geofence",
+      "description": "Circular geofencing boundary with entry and exit alert configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "centerLat": { "type": "number" },
+        "centerLng": { "type": "number" },
+        "radiusKm": { "type": "number" },
+        "alertOnEntry": { "type": "boolean" },
+        "alertOnExit": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "state", "centerLat", "centerLng", "radiusKm", "alertOnEntry", "alertOnExit", "active", "createdAt", "updatedAt"]
+    },
+    "TrackingAlert": {
+      "title": "Tracking Alert",
+      "description": "Confirmed alert for SOS emergency, geofence breach, overspeed, or consent event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["sos", "geofence_entry", "geofence_exit", "overspeed", "offline", "consent"] },
+        "severity": { "type": "string", "enum": ["critical", "warning", "info"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "state": { "type": "string", "maxLength": 64 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "acknowledged", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "deviceId", "deviceName", "type", "severity", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Immutable security and location-access audit record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "targetType": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorName", "action", "targetType", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing RBAC roles and privacy consent settings."
+    },
+    "/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/TrackingDevice" },
+      "description": "Authorized GPS tracking devices registered across India."
+    },
+    "/geofences/{geofenceId}": {
+      "schema": { "$ref": "#/entities/Geofence" },
+      "description": "Circular geofence zones for entry/exit monitoring."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/TrackingAlert" },
+      "description": "Confirmed SOS, geofence, overspeed, and privacy notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only security audit trail and access history."
+    }
+  }
+}
