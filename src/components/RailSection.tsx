@@ -1026,7 +1026,7 @@ export function RailSection({
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center justify-between">
                   <span>{tr.type}</span>
                   <span className="font-mono tabular-nums">
-                    {tr.departureIst} · {tr.stopCount} stops
+                    {tr.stopCount} stops
                   </span>
                 </div>
               </button>

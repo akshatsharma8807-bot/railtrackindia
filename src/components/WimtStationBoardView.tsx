@@ -354,7 +354,7 @@ export function WimtStationBoardView({
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="text-right font-mono tabular-nums">
                       <div className={`text-sm font-bold ${delayed ? statusColor : 'text-slate-900 dark:text-slate-100'}`}>
-                        {row.expectedArrival === 'Source' ? row.expectedDeparture : row.expectedArrival}
+                        {row.expectedArrival === 'Source' ? 'Source' : row.expectedArrival}
                       </div>
                       {delayed && row.scheduledArrival !== 'Source' ? (
                         <div className="text-[11px] text-slate-400 line-through">

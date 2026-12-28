@@ -482,12 +482,19 @@ const CURATED_TRAINS: TrainSchedule[] = [
     stop('JAT', 1, '12:38', '12:40', 2, 577),
     stop('SVDK', 1, '14:00', 'Dest', 0, 655),
   ]),
-  buildTrain('12259', 'Sealdah - Bikaner Duronto', 'Duronto', ['Mon', 'Wed', 'Thu', 'Sun'], [
+  buildTrain('12259', 'Sealdah - Bikaner AC Duronto Express', 'Duronto', ['Mon', 'Wed', 'Thu', 'Sun'], [
     stop('SDAH', 1, 'Source', '17:00', 0, 0),
     stop('DHN', 1, '20:30', '20:35', 5, 259),
-    stop('DDU', 2, '01:05', '01:15', 10, 661),
-    stop('CNB', 2, '05:45', '05:50', 5, 1008),
-    stop('NDLS', 2, '11:00', 'Dest', 0, 1448),
+    stop('KQR', 1, '21:45', '21:47', 2, 382),
+    stop('DDU', 2, '01:20', '01:30', 10, 661),
+    stop('CNB', 2, '05:30', '05:35', 5, 1008),
+    stop('NDLS', 2, '11:00', '11:15', 15, 1448),
+    stop('LHU', 2, '13:50', '13:53', 3, 1621),
+    stop('SDLP', 2, '14:26', '14:29', 3, 1672),
+    stop('CUR', 2, '15:20', '15:23', 3, 1730),
+    stop('RTGH', 2, '15:52', '15:55', 3, 1773),
+    stop('SDGH', 2, '16:38', '16:40', 2, 1844),
+    stop('BKN', 2, '18:35', 'Dest', 0, 1918),
   ]),
   buildTrain('11077', 'Jhelum Express', 'Mail/Express', ALL_DAYS, [
     stop('PUNE', 1, 'Source', '17:20', 0, 0),
@@ -500,13 +507,6 @@ const CURATED_TRAINS: TrainSchedule[] = [
     stop('UMB', 3, '01:40', '01:45', 5, 1705),
     stop('LDH', 3, '03:55', '04:05', 10, 1818),
     stop('JAT', 3, '10:00', 'Dest', 0, 2083),
-  ]),
-  buildTrain('12501', 'Poorvottar Sampark Kranti', 'Sampark Kranti', ['Mon', 'Wed', 'Fri'], [
-    stop('GHY', 1, 'Source', '06:00', 0, 0),
-    stop('NJP', 1, '13:15', '13:25', 10, 404),
-    stop('PRYJ', 2, '04:20', '04:25', 5, 1280),
-    stop('CNB', 2, '06:55', '07:00', 5, 1474),
-    stop('ANVT', 2, '13:00', 'Dest', 0, 1900),
   ]),
   buildTrain('15035', 'Uttaranchal Sampark Kranti Express', 'Sampark Kranti', ALL_DAYS, [
     stop('DLI', 1, 'Source', '16:00', 0, 0),

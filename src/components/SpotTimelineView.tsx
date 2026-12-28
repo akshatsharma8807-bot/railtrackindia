@@ -110,11 +110,10 @@ export function SpotTimelineView({
       {/* Main Crisp Glassmorphic Timeline Card */}
       <section className="rt-glass rounded-3xl overflow-hidden">
         {/* Column Headers */}
-        <div className="grid grid-cols-[62px_36px_1fr_76px] sm:grid-cols-[72px_40px_1fr_92px_92px] gap-2 px-3 sm:px-5 py-3 bg-blue-50/60 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+        <div className="grid grid-cols-[62px_36px_1fr] sm:grid-cols-[72px_40px_1fr_96px] gap-2 px-3 sm:px-5 py-3 bg-blue-50/60 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
           <span>Arrival</span>
           <span className="text-center">Track</span>
           <span>Station &amp; Day</span>
-          <span className="text-right">Depart</span>
           <span className="hidden sm:block text-right">Status</span>
         </div>
 
@@ -128,16 +127,12 @@ export function SpotTimelineView({
               stop.scheduledArrival !== 'Source' &&
               stop.expectedArrival !== stop.scheduledArrival &&
               stop.delayMinutes > 0;
-            const isDepDelayed =
-              stop.scheduledDeparture !== 'Dest' &&
-              stop.expectedDeparture !== stop.scheduledDeparture &&
-              stop.delayMinutes > 0;
             const badge = formatDelayBadge(stop.delayMinutes);
 
             return (
               <div
                 key={`${stop.stationCode}-${idx}`}
-                className={`relative grid grid-cols-[62px_36px_1fr_76px] sm:grid-cols-[72px_40px_1fr_92px_92px] gap-2 px-3 sm:px-5 items-stretch transition-colors ${
+                className={`relative grid grid-cols-[62px_36px_1fr] sm:grid-cols-[72px_40px_1fr_96px] gap-2 px-3 sm:px-5 items-stretch transition-colors ${
                   isPassed
                     ? 'bg-slate-50/40 dark:bg-slate-900/20'
                     : 'bg-white dark:bg-[#121A26] hover:bg-blue-50/30 dark:hover:bg-blue-950/20'
@@ -280,34 +275,6 @@ export function SpotTimelineView({
                     </div>
                   )}
                 </button>
-
-                {/* Departure Time */}
-                <div
-                  className={`py-3.5 flex flex-col justify-center items-end font-mono text-xs tabular-nums ${
-                    isPassed ? 'opacity-65' : ''
-                  }`}
-                >
-                  {stop.scheduledDeparture === 'Dest' ? (
-                    <span className="text-[11px] font-sans text-slate-400">End</span>
-                  ) : (
-                    <>
-                      <span
-                        className={`font-bold ${
-                          isDepDelayed
-                            ? delayTextClass(stop.delayMinutes)
-                            : 'text-slate-900 dark:text-slate-100'
-                        }`}
-                      >
-                        {stop.expectedDeparture}
-                      </span>
-                      {isDepDelayed && (
-                        <span className="text-[10px] text-slate-400 line-through">
-                          {stop.scheduledDeparture}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
 
                 {/* Desktop Delay Status Column */}
                 <div

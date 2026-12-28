@@ -119,7 +119,6 @@ export function simulateLiveTrainStatus(
       delayMinutes: 0,
       state: 'upcoming',
     }));
-    const firstDep = rawStops[0].scheduledDeparture;
     return {
       trainNumber: profile.trainNumber,
       trainName: profile.trainName,
@@ -132,8 +131,8 @@ export function simulateLiveTrainStatus(
       nextStopIndex: 0,
       betweenProgress: 0,
       kmToNextStation: 0,
-      nextEta: firstDep,
-      summaryText: `Scheduled to depart ${rawStops[0].stationName} at ${firstDep} IST (${journeyDateIso})`,
+      nextEta: '—',
+      summaryText: `Scheduled from ${rawStops[0].stationName} (${journeyDateIso})`,
       updatedAtMs: nowMs,
     };
   }
@@ -214,12 +213,8 @@ export function simulateLiveTrainStatus(
   const departedStop = stops[lastDepartedIndex];
   const nextStop = stops[nextStopIndex];
   const currentDelay = nextStop.delayMinutes;
-  const depTime =
-    departedStop.expectedDeparture === 'Dest'
-      ? departedStop.expectedArrival
-      : departedStop.expectedDeparture;
   const nextEta =
-    nextStop.expectedArrival === 'Source' ? nextStop.expectedDeparture : nextStop.expectedArrival;
+    nextStop.expectedArrival === 'Source' ? '—' : nextStop.expectedArrival;
 
   return {
     trainNumber: profile.trainNumber,
@@ -234,7 +229,7 @@ export function simulateLiveTrainStatus(
     betweenProgress,
     kmToNextStation,
     nextEta,
-    summaryText: `Departed ${departedStop.stationName} at ${depTime} • ${kmToNextStation} km to ${nextStop.stationName} • ETA ${nextEta}`,
+    summaryText: `Last passed ${departedStop.stationName} • ${kmToNextStation} km to ${nextStop.stationName} • ETA ${nextEta}`,
     updatedAtMs: nowMs,
   };
 }
